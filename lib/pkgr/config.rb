@@ -194,10 +194,12 @@ module Pkgr
         if before_steps.empty?
           nil
         else
-          tmpfile = Tempfile.new(["before_hook", ".sh"])
-          before_steps.each{|step| tmpfile.puts step}
-          tmpfile.close
-          tmpfile.path
+          # Keep reference on the instance to prevent GC from unlinking the Tempfile
+          # before pkgr invokes it via bash.
+          @before_hook_tmpfile = Tempfile.new(["before_hook", ".sh"])
+          before_steps.each{|step| @before_hook_tmpfile.puts step}
+          @before_hook_tmpfile.close
+          @before_hook_tmpfile.path
         end
       else
         before_precompile
@@ -211,10 +213,12 @@ module Pkgr
         if after_steps.empty?
           nil
         else
-          tmpfile = Tempfile.new(["after_hook", ".sh"])
-          after_steps.each{|step| tmpfile.puts step}
-          tmpfile.close
-          tmpfile.path
+          # Keep reference on the instance to prevent GC from unlinking the Tempfile
+          # before pkgr invokes it via bash.
+          @after_hook_tmpfile = Tempfile.new(["after_hook", ".sh"])
+          after_steps.each{|step| @after_hook_tmpfile.puts step}
+          @after_hook_tmpfile.close
+          @after_hook_tmpfile.path
         end
       else
         after_precompile
