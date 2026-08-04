@@ -163,6 +163,8 @@ describe Pkgr::Config do
       config.after = ["do_something", "do_something_else"]
       hook = config.after_hook
       expect(hook).to_not be_empty
+      GC.start
+      expect(File).to exist(hook)
       expect(File.read(hook)).to eq("do_something\ndo_something_else\n")
     end
   end
@@ -177,6 +179,8 @@ describe Pkgr::Config do
       config.before = ["do_something", "do_something_else"]
       hook = config.before_hook
       expect(hook).to_not be_empty
+      GC.start
+      expect(File).to exist(hook)
       expect(File.read(hook)).to eq("do_something\ndo_something_else\n")
     end
   end
