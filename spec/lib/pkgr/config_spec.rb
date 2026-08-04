@@ -165,6 +165,15 @@ describe Pkgr::Config do
       expect(hook).to_not be_empty
       expect(File.read(hook)).to eq("do_something\ndo_something_else\n")
     end
+
+    it "keeps the tmpfile alive while the config is referenced" do
+      config.after = ["do_something"]
+      hook = config.after_hook
+
+      GC.start
+
+      expect(File.read(hook)).to eq("do_something\n")
+    end
   end
 
   describe "#before_hook" do
@@ -178,6 +187,15 @@ describe Pkgr::Config do
       hook = config.before_hook
       expect(hook).to_not be_empty
       expect(File.read(hook)).to eq("do_something\ndo_something_else\n")
+    end
+
+    it "keeps the tmpfile alive while the config is referenced" do
+      config.before = ["do_something"]
+      hook = config.before_hook
+
+      GC.start
+
+      expect(File.read(hook)).to eq("do_something\n")
     end
   end
 
